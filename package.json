@@ -1,0 +1,31 @@
+{
+  "name": "noctorium-electron",
+  "productName": "Noctorium Electron",
+  "version": "0.44.0",
+  "description": "Noctorium in an Electron window, on Noctorium's own Kotlin engine: the whole player, every service and setting.",
+  "license": "GPL-3.0-only",
+  "author": "Noctorium",
+  "homepage": "https://noctorium.xyz",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "engine": "node scripts/fetch-engine.js",
+    "dist": "npm run engine && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.noctorium.electron",
+    "productName": "Noctorium Electron",
+    "files": ["src/**", "noctorium.png"],
+    "extraResources": [{ "from": "engine", "to": "engine" }],
+    "win": { "target": ["nsis", "zip"], "icon": "build/noctorium.ico" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "mac": { "target": ["dmg", "zip"], "category": "public.app-category.music", "icon": "noctorium.png" },
+    "linux": { "target": ["AppImage", "deb", "tar.gz"], "category": "Audio", "icon": "noctorium.png" },
+    "artifactName": "noctorium-electron-${version}-${os}-${arch}.${ext}"
+  }
+}

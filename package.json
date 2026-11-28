@@ -9,7 +9,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.js\"",
     "engine": "node scripts/fetch-engine.js",
     "dist": "npm run engine && electron-builder"
   },

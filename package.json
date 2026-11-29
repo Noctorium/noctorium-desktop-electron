@@ -1,7 +1,7 @@
 {
   "name": "noctorium-electron",
   "productName": "Noctorium Electron",
-  "version": "0.45.1",
+  "version": "0.45.2",
   "description": "Noctorium in an Electron window, on Noctorium's own Kotlin engine: the whole player, every service and setting.",
   "license": "GPL-3.0-only",
   "author": "Noctorium",

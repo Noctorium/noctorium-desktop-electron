@@ -39,8 +39,12 @@ async function open() {
       sandbox: true,
       // The music plays in the page: a window in the background must not be slowed.
       backgroundThrottling: false,
+      // Only tells the page it is in an app's window, so it offers the mini player.
+      preload: path.join(__dirname, 'preload.js'),
     },
   });
+  // The page's title starts with "Mini · " while its mini player is on: the window goes small and on top.
+  window.on('page-title-updated', (_event, title) => mini(title.startsWith('Mini · ')));
   window.loadFile(path.join(__dirname, 'loading.html'));
 
   // Anything that would open a new window -- a service's page, a link in the notes -- opens in the browser.
@@ -56,6 +60,24 @@ async function open() {
   window.on('closed', () => { window = null; });
 
   await run();
+}
+
+let fullBounds = null;
+
+/** The mini player: small and above every window, or back to where and how big the window was. */
+function mini(on) {
+  if (!window || on === (fullBounds !== null)) return;
+  if (on) {
+    fullBounds = window.getBounds();
+    window.setMinimumSize(300, 150);
+    window.setSize(380, 190);
+    window.setAlwaysOnTop(true, 'floating');
+  } else {
+    window.setAlwaysOnTop(false);
+    window.setMinimumSize(720, 520);
+    window.setBounds(fullBounds);
+    fullBounds = null;
+  }
 }
 
 /** Starts the engine and shows its page; on failure, says why on the loading page, which offers to try again. */

@@ -3,7 +3,7 @@
 // The window shows a loading page while the engine starts, then the player's page the engine serves. Links out go
 // to the browser; closing the window stops the engine; a second launch brings the first window forward.
 
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const { startEngine, stopEngine } = require('./engine');
 
@@ -58,6 +58,8 @@ async function open() {
     if (/^https?:/.test(url)) shell.openExternal(url);
   });
   window.on('closed', () => { window = null; });
+  // The page's App icon setting: NEW or CLASSIC, sent by preload.js whenever it changes.
+  ipcMain.on('icon', (_event, style) => window?.setIcon(path.join(__dirname, '..', style === 'CLASSIC' ? 'noctorium-classic.png' : 'noctorium.png')));
 
   await run();
 }

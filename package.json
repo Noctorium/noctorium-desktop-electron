@@ -20,7 +20,7 @@
   "build": {
     "appId": "app.noctorium.electron",
     "productName": "Noctorium Electron",
-    "files": ["src/**", "noctorium.png"],
+    "files": ["src/**", "noctorium.png", "noctorium-classic.png"],
     "extraResources": [{ "from": "engine", "to": "engine" }],
     "win": { "target": ["nsis", "zip"], "icon": "build/noctorium.ico" },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },

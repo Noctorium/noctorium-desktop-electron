@@ -2,7 +2,7 @@
 // Noctorium serves on this computer (see engine.js); Noctorium itself plays, and waits in the tray until this closes.
 // Links out go to the browser; a second launch brings the first window forward.
 
-const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, nativeTheme, shell } = require('electron');
 const path = require('node:path');
 const { engineAddress } = require('./engine');
 
@@ -23,9 +23,13 @@ if (!app.requestSingleInstanceLock()) {
 
 async function open() {
   Menu.setApplicationMenu(null);
+  // Dark, as Noctorium's own window is, whatever the system's theme; and where it was left last time.
+  nativeTheme.themeSource = 'dark';
+  const place = lastPlace();
   window = new BrowserWindow({
     width: 1280,
     height: 820,
+    ...place,
     minWidth: 720,
     minHeight: 520,
     title: 'Noctorium',
@@ -56,6 +60,7 @@ async function open() {
     event.preventDefault();
     if (/^https?:/.test(url)) shell.openExternal(url);
   });
+  window.on('close', () => { if (window && !fullBounds) keepPlace(window.getBounds()); });
   window.on('closed', () => { window = null; });
   // The page's App icon setting: NEW or CLASSIC, sent by preload.js whenever it changes.
   ipcMain.on('icon', (_event, style) => window?.setIcon(path.join(__dirname, '..', style === 'CLASSIC' ? 'noctorium-classic.png' : 'noctorium.png')));
@@ -64,6 +69,24 @@ async function open() {
 }
 
 let fullBounds = null;
+
+const placeFile = () => path.join(app.getPath('userData'), 'window.json');
+
+/** Where and how big the window was when it last closed, if that is still on a screen. */
+function lastPlace() {
+  try {
+    const place = JSON.parse(require('node:fs').readFileSync(placeFile(), 'utf8'));
+    const { screen } = require('electron');
+    const seen = screen.getAllDisplays().some(({ workArea: a }) => place.x < a.x + a.width && place.x + 100 > a.x && place.y < a.y + a.height && place.y >= a.y - 20);
+    return seen && place.width >= 720 && place.height >= 520 ? place : {};
+  } catch {
+    return {};
+  }
+}
+
+function keepPlace(bounds) {
+  try { require('node:fs').writeFileSync(placeFile(), JSON.stringify(bounds)); } catch { /* not worth stopping a close for */ }
+}
 
 /** The mini player: small and above every window, or back to where and how big the window was. */
 function mini(on) {

@@ -1,11 +1,10 @@
-// Noctorium Electron: the full Noctorium player in a window of its own, on Noctorium's Kotlin engine.
-//
-// The window shows a loading page while the engine starts, then the player's page the engine serves. Links out go
-// to the browser; closing the window stops the engine; a second launch brings the first window forward.
+// Noctorium Electron: a front-end of Noctorium, opened from its Settings › Front end. It shows the player's page
+// Noctorium serves on this computer (see engine.js); Noctorium itself plays, and waits in the tray until this closes.
+// Links out go to the browser; a second launch brings the first window forward.
 
 const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('node:path');
-const { startEngine, stopEngine } = require('./engine');
+const { engineAddress } = require('./engine');
 
 let window = null;
 let engine = null;
@@ -82,13 +81,10 @@ function mini(on) {
   }
 }
 
-/** Starts the engine and shows its page; on failure, says why on the loading page, which offers to try again. */
+/** Shows Noctorium's page; on failure, says why on the loading page, which offers to try again. */
 async function run() {
   try {
-    engine = await startEngine();
-    engine.child.on('exit', (code) => {
-      if (!quitting && window) failed(new Error(`Noctorium's engine stopped (exit ${code}).`));
-    });
+    engine = { address: engineAddress() };
     await window?.loadURL(engine.address);
     if (process.env.NOCTORIUM_SCREENSHOT) screenshot(process.env.NOCTORIUM_SCREENSHOT);
   } catch (error) {
@@ -113,7 +109,6 @@ function failed(error) {
 
 app.on('before-quit', () => {
   quitting = true;
-  stopEngine(engine?.child);
 });
 app.on('window-all-closed', () => app.quit());
 
@@ -121,7 +116,6 @@ app.on('window-all-closed', () => app.quit());
 app.on('web-contents-created', (_, contents) => {
   contents.on('did-navigate', (_e, url) => {
     if (url.includes('loading.html') && url.includes('retry=1')) {
-      stopEngine(engine?.child);
       engine = null;
       window?.loadFile(path.join(__dirname, 'loading.html'));
       run();

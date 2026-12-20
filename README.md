@@ -1,3 +1,5 @@
+> **Moved.** This is now [`electron/`](https://github.com/Noctorium/noctorium-frontends/tree/main/electron) in [noctorium-frontends](https://github.com/Noctorium/noctorium-frontends), with its history. This repository is archived; its builds are in [noctorium-frontend-builds](https://github.com/Noctorium/noctorium-frontend-builds/releases).
+
 # Noctorium Electron
 
 A front-end of Noctorium: the whole player, every service and setting, in a Electron window. It is not installed on its own: Noctorium downloads it from **Settings › Front end**, for the same version as itself, and opens it from there.
